@@ -16,13 +16,19 @@ Works out of the box with **APInex**, **OpenAI**, **OpenRouter**, **Groq**, **Ol
 Install directly from GitHub as a Python library and CLI tool:
 
 ```bash
-pip install git+[https://github.com/YOUR_USERNAME/youtube-fluff-detector.git](https://github.com/YOUR_USERNAME/youtube-fluff-detector.git)
+pip install git+[https://github.com/BlondinkaQ/youtube-fluff-detector.git](https://github.com/BlondinkaQ/youtube-fluff-detector.git)
 ```
 
 Or install globally as an isolated CLI command (recommended for everyday use):
 
 ```bash
-pipx install git+[https://github.com/YOUR_USERNAME/youtube-fluff-detector.git](https://github.com/YOUR_USERNAME/youtube-fluff-detector.git)
+pipx install git+[https://github.com/BlondinkaQ/youtube-fluff-detector.git](https://github.com/BlondinkaQ/youtube-fluff-detector.git)
+```
+
+To update to the latest version later:
+
+```bash
+pip install --upgrade git+[https://github.com/BlondinkaQ/youtube-fluff-detector.git](https://github.com/BlondinkaQ/youtube-fluff-detector.git)
 ```
 
 ---
