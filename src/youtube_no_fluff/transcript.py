@@ -1,6 +1,11 @@
 import re
 from urllib.parse import parse_qs, urlparse
-from youtube_transcript_api import YouTubeTranscriptApi
+from youtube_transcript_api import (
+    NoTranscriptFound,
+    TranscriptsDisabled,
+    VideoUnavailable,
+    YouTubeTranscriptApi,
+)
 
 
 def extract_video_id(url: str) -> str:
@@ -21,10 +26,20 @@ def extract_video_id(url: str) -> str:
 def fetch_transcript(video_id: str, languages: tuple[str, ...] = ("uk", "ru", "en")) -> str:
     """Returns compact transcript lines: [SEC] text"""
     api = YouTubeTranscriptApi()
-    if hasattr(api, "fetch"):  # youtube-transcript-api >= 1.0
-        entries = api.fetch(video_id, languages=list(languages))
-        return "\n".join(f"[{int(e.start)}] {e.text}" for e in entries)
+    try:
+        if hasattr(api, "fetch"):  # youtube-transcript-api >= 1.0
+            try:
+                entries = api.fetch(video_id, languages=list(languages))
+            except NoTranscriptFound:
+                transcript_list = api.list(video_id)
+                entries = next(iter(transcript_list)).fetch()
+            return "\n".join(f"[{int(e.start)}] {e.text}" for e in entries)
 
-    # youtube-transcript-api < 1.0
-    entries = YouTubeTranscriptApi.get_transcript(video_id, languages=list(languages))
-    return "\n".join(f"[{int(e['start'])}] {e['text']}" for e in entries)
+        entries = YouTubeTranscriptApi.get_transcript(video_id, languages=list(languages))
+        return "\n".join(f"[{int(e['start'])}] {e['text']}" for e in entries)
+    except TranscriptsDisabled as exc:
+        raise RuntimeError(f"Subtitles are disabled for video {video_id}.") from exc
+    except VideoUnavailable as exc:
+        raise RuntimeError(f"Video {video_id} is unavailable or private.") from exc
+    except StopIteration as exc:
+        raise RuntimeError(f"No transcripts found for video {video_id}.") from exc
