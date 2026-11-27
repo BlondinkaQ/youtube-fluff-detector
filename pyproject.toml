@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "youtube-no-fluff"
-version = "0.1.0"
+version = "0.2.1"
 description = "Transcript-only AI analyzer for YouTube: value/fluff ratio, takeaways & clickable timestamps."
 requires-python = ">=3.10"
 dependencies = [
