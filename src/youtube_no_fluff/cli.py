@@ -10,7 +10,12 @@ def main() -> None:
     parser.add_argument("-m", "--model", default=None, help="Model name override")
     parser.add_argument("--base-url", default=None, help="Custom OpenAI-compatible base URL")
     parser.add_argument("--api-key", default=None, help="API key (or use env var)")
-    parser.add_argument("-l", "--lang", default="Ukrainian", help="Output language")
+    parser.add_argument(
+        "-l",
+        "--lang",
+        default="English",
+        help="Output language: en/English (default), es/Spanish, uk/Ukrainian, ru/Russian",
+    )
     args = parser.parse_args()
 
     try:

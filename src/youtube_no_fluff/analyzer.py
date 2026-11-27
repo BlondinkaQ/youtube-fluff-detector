@@ -37,6 +37,21 @@ PROVIDERS: dict[str, dict[str, str]] = {
     },
 }
 
+SUPPORTED_LANGUAGES: dict[str, str] = {
+    "en": "English",
+    "english": "English",
+    "es": "Spanish",
+    "spanish": "Spanish",
+    "español": "Spanish",
+    "uk": "Ukrainian",
+    "ua": "Ukrainian",
+    "ukrainian": "Ukrainian",
+    "ru": "Russian",
+    "russian": "Russian",
+}
+
+DEFAULT_TRANSCRIPT_LANGS: tuple[str, ...] = ("en", "es", "uk", "ru")
+
 SYSTEM_PROMPT = """Ruthless signal-to-noise filter on tangible human progress. Transcript ONLY. Telegraphic, no intro/outro.
 Language: {output_lang}. Copy timestamps ONLY as @SEC from transcript (never write URLs).
 
@@ -54,6 +69,15 @@ Output:
 1. VERDICT: Value X% / Fluff Y% (sum=100%). 1 blunt sentence: what it is + worth watching?
 2. VALUE (X%): max 10 items. `• @SEC Concrete mechanism (<=12 words)` or `None.`
 3. FLUFF MAP (Y%): max 6 merged blocks covering full runtime. Table `| Start | Min | Content (2-4w) |` using @SEC."""
+
+
+def _normalize_language(lang: str) -> str:
+    resolved = SUPPORTED_LANGUAGES.get(lang.strip().lower())
+    if not resolved:
+        raise ValueError(
+            f"Unsupported language '{lang}'. Supported: English (en), Spanish (es), Ukrainian (uk), Russian (ru)."
+        )
+    return resolved
 
 
 def _expand_timestamps(text: str, video_id: str) -> str:
@@ -106,9 +130,10 @@ class FluffAnalyzer:
     def analyze(
         self,
         url: str,
-        output_lang: str = "Ukrainian",
-        transcript_langs: tuple[str, ...] = ("uk", "ru", "en"),
+        output_lang: str = "English",
+        transcript_langs: tuple[str, ...] = DEFAULT_TRANSCRIPT_LANGS,
     ) -> str:
+        resolved_lang = _normalize_language(output_lang)
         video_id = extract_video_id(url)
         transcript = fetch_transcript(
             video_id,
@@ -116,7 +141,7 @@ class FluffAnalyzer:
             chunk_seconds=self.chunk_seconds,
         )
 
-        system_msg = SYSTEM_PROMPT.format(output_lang=output_lang)
+        system_msg = SYSTEM_PROMPT.format(output_lang=resolved_lang)
         try:
             response = self.client.chat.completions.create(
                 model=self.model,

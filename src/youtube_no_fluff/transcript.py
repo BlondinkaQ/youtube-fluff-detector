@@ -54,7 +54,7 @@ def _compact_entries(entries, chunk_seconds: int = 30) -> str:
 
 def fetch_transcript(
     video_id: str,
-    languages: tuple[str, ...] = ("uk", "ru", "en"),
+    languages: tuple[str, ...] = ("en", "es", "uk", "ru"),
     chunk_seconds: int = 30,
 ) -> str:
     """Returns token-efficient transcript chunks: @SEC text"""
